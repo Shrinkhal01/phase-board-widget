@@ -37,6 +37,7 @@ bash install.sh
 - **Badge**: solid green **P0** = phase done · green outline **P7** = in progress · **–** = no phase docs yet
 - **Click a row** → opens that phase doc (or HANDOFF); no doc → Terminal in the folder
 - **Drag the header** to move · **double-click the header** → default spot
+- **Resize it: drag the grip ⌟ in the bottom-right corner** → taller card = more rows · double-click the header also resets the size
 - Change the focus projects: `FOCUS` at the top of `backend/phases.py`
 
 ## Run the backend alone

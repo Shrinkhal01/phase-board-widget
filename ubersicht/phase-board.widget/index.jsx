@@ -6,7 +6,7 @@ import { run } from "uebersicht";
 
 // ---------- settings you may change ----------
 const PROJECT = "~/Shrinkhal-Github/phase-board-widget";
-const MAX_ROWS = 6;
+const MAX_ROWS = 40; // the card height decides how many are visible
 // -------------------------------------------------
 
 export const command =
@@ -63,6 +63,10 @@ export const className = `
   .list { flex: 1; min-height: 0; overflow: hidden;
           -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 14px), transparent); }
   .foot { margin-top: auto; }
+  .grip { position: absolute; right: 7px; bottom: 7px; width: 12px; height: 12px;
+          cursor: nwse-resize; opacity: 0.4;
+          border-right: 2px solid #7d8590; border-bottom: 2px solid #7d8590; border-radius: 0 0 4px 0; }
+  .grip:hover { opacity: 1; }
 `;
 
 // ---------- helpers ----------
@@ -92,6 +96,7 @@ function openProject(project) {
 // ---------- dragging (same as the other two cards, own saved spot) ----------
 
 const POSITION_KEY = "phase-board-position";
+const SIZE_KEY = POSITION_KEY + "-size";
 
 function loadPosition() {
   try {
@@ -112,20 +117,41 @@ function widgetBox(element) {
   return root ? root.parentElement : null;
 }
 
+function loadSize() {
+  try {
+    return JSON.parse(localStorage.getItem(SIZE_KEY));
+  } catch (e) {
+    return null;
+  }
+}
+
+// Runs every time the card is drawn: put it back at its saved spot and size
 function placeAtSavedSpot(rootElement) {
   if (!rootElement) return;
   const box = rootElement.parentElement;
+  if (!box) return;
   const saved = loadPosition();
-  if (box && saved) {
+  if (saved) {
     box.style.left = saved.left + "px";
     box.style.top = saved.top + "px";
   }
+  const size = loadSize();
+  if (size) {
+    box.style.width = size.width + "px";
+    box.style.height = size.height + "px";
+  }
+}
+
+// The card you move or resize comes to the front (newer touch = higher layer)
+function bringToFront(box) {
+  box.style.zIndex = String(Math.floor(Date.now() / 1000) % 1000000);
 }
 
 function startDrag(event) {
   const box = widgetBox(event.currentTarget);
   if (!box) return;
   event.preventDefault();
+  bringToFront(box);
   const start = box.getBoundingClientRect();
   const mouseX = event.clientX;
   const mouseY = event.clientY;
@@ -149,12 +175,52 @@ function startDrag(event) {
 function resetPosition(event) {
   try {
     localStorage.removeItem(POSITION_KEY);
+    localStorage.removeItem(SIZE_KEY);
   } catch (e) {}
   const box = widgetBox(event.currentTarget);
   if (box) {
     box.style.left = "";
     box.style.top = "";
+    box.style.width = "";
+    box.style.height = "";
   }
+}
+
+// ---------- resizing: drag the grip in the bottom-right corner ----------
+// A bigger card just shows more rows (the list fills whatever height it gets).
+
+const MIN_WIDTH = 240;
+const MIN_HEIGHT = 180;
+
+function startResize(event) {
+  const box = widgetBox(event.currentTarget);
+  if (!box) return;
+  event.preventDefault();
+  event.stopPropagation();          // don't also start a drag-to-move
+  bringToFront(box);
+
+  const start = box.getBoundingClientRect();
+  const mouseX = event.clientX;
+  const mouseY = event.clientY;
+
+  function move(e) {
+    const width = Math.max(MIN_WIDTH, start.width + (e.clientX - mouseX));
+    const height = Math.max(MIN_HEIGHT, start.height + (e.clientY - mouseY));
+    box.style.width = width + "px";
+    box.style.height = height + "px";
+  }
+
+  function drop() {
+    window.removeEventListener("mousemove", move);
+    window.removeEventListener("mouseup", drop);
+    const end = box.getBoundingClientRect();
+    try {
+      localStorage.setItem(SIZE_KEY, JSON.stringify({ width: Math.round(end.width), height: Math.round(end.height) }));
+    } catch (e) {}
+  }
+
+  window.addEventListener("mousemove", move);
+  window.addEventListener("mouseup", drop);
 }
 
 // ---------- what gets drawn ----------
@@ -179,6 +245,7 @@ export const render = ({ output }) => {
 
   return (
     <div data-board-root ref={placeAtSavedSpot}>
+      <div className="grip" onMouseDown={startResize} title="Drag to resize" />
       <div className="top" onMouseDown={startDrag} onDoubleClick={resetPosition}
            title="Drag to move · double-click to reset">
         <div className="count">{doing}</div>
@@ -206,7 +273,6 @@ export const render = ({ output }) => {
 
       <div className="foot">
         updated {new Date(board.generated_at * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
-        {projects.length > MAX_ROWS ? "  ·  +" + (projects.length - MAX_ROWS) + " more" : ""}
         {"  ·  click to open"}
       </div>
     </div>
