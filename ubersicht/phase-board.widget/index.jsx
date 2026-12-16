@@ -74,6 +74,7 @@ export const className = `
           cursor: nwse-resize; opacity: 0.4;
           border-right: 2px solid #7d8590; border-bottom: 2px solid #7d8590; border-radius: 0 0 4px 0; }
   .grip:hover { opacity: 1; }
+  .logo { width: 18px; height: 18px; border-radius: 5px; vertical-align: -3px; margin-right: 6px; }
 `;
 
 // ---------- helpers ----------
@@ -249,7 +250,7 @@ export const render = ({ output }) => {
     return (
       <div data-board-root ref={placeAtSavedSpot}>
         <div className="top" onMouseDown={startDrag} onDoubleClick={resetPosition}>
-          <div className="title">Phase Board</div>
+          <div className="title"><img className="logo" src="phase-board.widget/icon.png" alt="" onError={(e) => (e.currentTarget.style.display = "none")} />Phase Board</div>
         </div>
         <div className="foot">Waiting for the first scan… (errors go to ~/.phase-board/error.log)</div>
       </div>
@@ -266,7 +267,7 @@ export const render = ({ output }) => {
            title="Drag to move · double-click to reset">
         <div className="count">{doing}</div>
         <div className="label">
-          <div className="title">Phase Board</div>
+          <div className="title"><img className="logo" src="phase-board.widget/icon.png" alt="" onError={(e) => (e.currentTarget.style.display = "none")} />Phase Board</div>
           phases in progress · {projects.length} projects
         </div>
       </div>

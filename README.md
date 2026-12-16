@@ -1,3 +1,5 @@
+<img src="assets/icon.png" width="96" alt="Phase Board icon">
+
 # Phase Board widget
 
 A **macOS desktop widget** that shows, for each of your projects, **which phase it is in** and **the next step**.
