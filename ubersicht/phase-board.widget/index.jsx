@@ -16,13 +16,17 @@ export const command =
 
 export const refreshFrequency = 10 * 60 * 1000; // 10 minutes
 
-// Third card in the row: after Repo Radar and Contest Clock.
-// Each card = max(20.1vw, 290px) wide + 34px padding/border + 12px gap.
+// Third card in the row, after Repo Radar and Contest Clock.
 export const className = `
-  top: calc(36vh + 14px);
-  left: calc(0.95vw + 2 * (max(20.1vw, 290px) + 34px + 12px));
-  width: 20.1vw;
-  min-width: 290px;
+  /* Same grid as the macOS widgets (measured on a 1512 pt screen):
+     card width = 20.3vw (one "medium" widget), gap = 1.02vw, left margin = 0.9vw.
+     box-sizing: border-box -> width INCLUDES padding + border, like a native widget.
+     All three cards share one height, so their tops and bottoms line up. */
+  top: calc(36vh - 8px);
+  left: calc(0.9vw + 2 * (max(20.3vw, 300px) + 1.02vw));
+  box-sizing: border-box;
+  width: max(20.3vw, 300px);
+  height: 400px;
   padding: 14px 16px 12px;
   border-radius: 22px;
   background: rgba(13, 17, 23, 0.94);
@@ -55,6 +59,10 @@ export const className = `
   .next b { color: #e6edf3; font-weight: 500; }
 
   .foot { margin-top: 8px; padding-top: 8px; border-top: 1px solid #21262d; color: #7d8590; font-size: 10px; }
+  [data-board-root] { height: 100%; display: flex; flex-direction: column; }
+  .list { flex: 1; min-height: 0; overflow: hidden;
+          -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 14px), transparent); }
+  .foot { margin-top: auto; }
 `;
 
 // ---------- helpers ----------
