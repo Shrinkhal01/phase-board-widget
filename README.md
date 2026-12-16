@@ -38,6 +38,7 @@ bash install.sh
 - **Click a row** → opens that phase doc (or HANDOFF); no doc → Terminal in the folder
 - **Drag the header** to move · **double-click the header** → default spot
 - **Resize it: drag the grip ⌟ in the bottom-right corner** → taller card = more rows · double-click the header also resets the size
+- **Scroll the list** with the trackpad / mouse wheel to see the rest · the bottom fades while there is more below
 - Change the focus projects: `FOCUS` at the top of `backend/phases.py`
 
 ## Run the backend alone
