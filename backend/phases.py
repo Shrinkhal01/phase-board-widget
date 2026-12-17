@@ -9,11 +9,14 @@ For every git repo in ~/Shrinkhal-Github it works out:
   - when you last committed
 and saves it all to ~/.phase-board/board.json for the desktop widget.
 
-Where it looks (first match wins):
-  1. HANDOFF.md        "## Resume here: ..." section  -> next step
-  2. PHASE_<N>.md      highest N = current phase; filled "Prediction vs result" = done
-  3. docs/PROGRESS.md  first "## Phase N: ..." whose Status is not Complete
-  4. README-phase3.md and similar names -> phase number only
+How it chooses the phase and next step:
+  1. Use the highest-numbered phase document, including names such as
+     PHASE_<N>.md and README-phase3.md. In a templated phase document,
+     a filled "Prediction vs result" section marks the phase done.
+  2. If there is no phase document, use the first unfinished phase in
+     docs/PROGRESS.md, or the last listed phase if they are all complete.
+  3. Apply "## Resume here" in HANDOFF.md last. It provides the resume
+     text and overrides the next step when present, not the phase number.
 
 Run it:
   python3 phases.py --print
